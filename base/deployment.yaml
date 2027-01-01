@@ -53,11 +53,15 @@ spec:
           value: http://192.168.86.1
         - name: DECO_POLL_INTERVAL_SECONDS
           value: "60"
-        # AC8: device_list is the call reported to interrupt wireless
-        # backhaul. Stays "false" until an AC2-style side-by-side measurement
-        # shows it doesn't hurt MAIN<->CORE RTT or loss.
+        # AC8: reads device_list, the call reported to interrupt wireless
+        # backhaul on some firmware. On since 2027-01 for a measured trial:
+        # it stays on only if MAIN<->CORE RTT and loss are no worse around
+        # each read (README, "Mesh stats").
         - name: DECO_MESH_STATS_ENABLED
-          value: "false"
+          value: "true"
+        # 300 is the exporter's floor.
+        - name: DECO_MESH_INTERVAL_SECONDS
+          value: "300"
         # From the Secret, never argv (argv is world-readable in /proc).
         - name: DECO_PASSWORD
           valueFrom:
