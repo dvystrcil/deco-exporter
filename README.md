@@ -20,15 +20,27 @@ Tracking issue: [dvystrcil/homelab#1931](https://github.com/dvystrcil/homelab/is
 | `overlays/kustomization.yaml` | the image tag; argocd-image-updater writes it |
 | `image-updater/` | the `ImageUpdater` CR (semver tags from Harbor `ai/deco-exporter`) |
 
-## Safety defaults
+## Mesh stats
 
-`DECO_MESH_STATS_ENABLED` is `"false"`. It turns on the exporter's
-`device_list` read (homelab#1931 AC8), which is the call reported to interrupt
-wireless backhaul on some Deco firmware. Turn it on only after an AC2-style
-side-by-side measurement (`homelab/bin/network-leg-speedtest.sh`) shows it
-doesn't hurt MAIN↔CORE RTT or loss. `tests/test-render.sh` fails CI if it
-renders as anything else, so turning it on is a deliberate, reviewed change to
-that test too.
+`DECO_MESH_STATS_ENABLED` is `"true"`, every 300 s. It turns on the exporter's
+`device_list` read (homelab#1931 AC8): each Deco's parent, connection state, and
+signal and link rate per band. It is also the call reported to interrupt wireless
+backhaul on some Deco firmware, so it stays on only if a measurement shows it
+doesn't hurt MAIN↔CORE RTT or loss. In `dvystrcil/homelab`:
+
+```bash
+bin/poll-backhaul-impact.py run --duration 7200 --post 10 \
+  --poll-metric deco_mesh_last_attempt_timestamp_seconds \
+  --duration-metric deco_mesh_read_duration_seconds
+```
+
+Two hours holds about 24 reads. Keep it on if both MAIN↔CORE paths say
+`NO-WORSE`, and read the per-poll table too: a spike on most reads matters even
+when the percentiles pass.
+
+To turn it off, set the flag to `"false"` and change the check in
+`tests/test-render.sh`. That check makes either setting a deliberate, reviewed
+change.
 
 ## Checks
 
